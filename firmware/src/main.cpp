@@ -23,8 +23,8 @@
 // =============================================================================
 
 // HX711 Load Cell ADC
-#define PIN_HX711_DOUT  16  // Data out
-#define PIN_HX711_SCK   4   // Clock
+#define PIN_HX711_D0    5   // Data (D0)
+#define PIN_HX711_CLK   4   // Clock (CLK)
 
 // Status LED (built-in on most ESP32 devkits)
 #define PIN_LED         2
@@ -105,7 +105,7 @@ float loadCellZeroOffset = 0.0f;
 bool loadCellPresent = false;
 
 bool initLoadCell() {
-    loadCell.begin(PIN_HX711_DOUT, PIN_HX711_SCK);
+    loadCell.begin(PIN_HX711_D0, PIN_HX711_CLK);
 
     // Check if HX711 is responding
     if (!loadCell.wait_ready_timeout(1000)) {

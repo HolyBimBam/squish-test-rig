@@ -14,8 +14,8 @@ Compression testing system for material samples using ESP32 and HX711 load cell 
 |-------|-------|
 | VCC   | 3.3V  |
 | GND   | GND   |
-| DT    | GPIO16|
-| SCK   | GPIO4 |
+| D0    | GPIO5 |
+| CLK   | GPIO4 |
 
 ## Features
 
