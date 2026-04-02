@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Squish Test Rig</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .page-wrapper { max-width: 800px; margin: 0 auto; }
+        .page-header {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .nav-links {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .nav-link {
+            padding: 8px 16px;
+            background: #e74c3c;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        h1 { color: #333; font-size: 1.8em; margin-bottom: 5px; }
+        .subtitle { color: #666; font-size: 0.9em; }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        .card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { color: #666; }
+        .info-value { color: #333; font-family: monospace; font-weight: 600; }
+
+        .input-group {
+            margin: 15px 0;
+        }
+        .input-group label {
+            display: block;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        .input-group .hint {
+            font-size: 0.85em;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .btn-blue { background: #3498db; color: white; }
+        .btn-green { background: #27ae60; color: white; }
+        .btn-red { background: #e74c3c; color: white; }
+        .btn-gray { background: #7f8c8d; color: white; }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .calibration-steps {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .calibration-steps ol {
+            margin-left: 20px;
+        }
+        .calibration-steps li {
+            padding: 5px 0;
+            color: #555;
+        }
+
+        .success-msg {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+        .error-msg {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <div class="page-header">
+            <div class="nav-links">
+                <a href="/" class="nav-link">Back to Dashboard</a>
+            </div>
+            <h1>Settings</h1>
+            <div class="subtitle">Calibration & Configuration</div>
+        </div>
+
+        <!-- Device Info -->
+        <div class="card">
+            <h3>Device Information</h3>
+            <div class="info-row">
+                <span class="info-label">WiFi Mode</span>
+                <span id="wifiMode" class="info-value">--</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Network</span>
+                <span id="wifiSSID" class="info-value">--</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">IP Address</span>
+                <span id="ipAddress" class="info-value">--</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Hostname</span>
+                <span id="hostname" class="info-value">--</span>
+            </div>
+        </div>
+
+        <!-- Load Cell Calibration -->
+        <div class="card">
+            <h3>Load Cell Calibration</h3>
+
+            <div class="info-row">
+                <span class="info-label">Current Factor</span>
+                <span id="calFactor" class="info-value">--</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Zero Offset</span>
+                <span id="calOffset" class="info-value">--</span>
+            </div>
+
+            <div class="calibration-steps">
+                <strong>Calibration Steps:</strong>
+                <ol>
+                    <li>Remove all weight from the load cell</li>
+                    <li>Click "Tare" to set zero point</li>
+                    <li>Apply a known force (e.g., hang a known weight)</li>
+                    <li>Enter the known force in Newtons below</li>
+                    <li>Click "Calibrate"</li>
+                </ol>
+            </div>
+
+            <div class="input-group">
+                <label>Known Force (Newtons)</label>
+                <input type="number" id="knownForce" value="10" min="0.1" step="0.1">
+                <div class="hint">Enter the force in Newtons. (1 kg = 9.81 N)</div>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-gray" onclick="tareLoadCell()">Tare (Set Zero)</button>
+                <button class="btn btn-blue" onclick="calibrateLoadCell()">Calibrate</button>
+            </div>
+
+            <div id="calSuccess" class="success-msg"></div>
+            <div id="calError" class="error-msg"></div>
+        </div>
+
+        <!-- System -->
+        <div class="card">
+            <h3>System</h3>
+            <div class="btn-row">
+                <button class="btn btn-red" onclick="rebootDevice()">Reboot Device</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        loadSettings();
+
+        async function loadSettings() {
+            try {
+                const response = await fetch('/api/settings');
+                const data = await response.json();
+
+                document.getElementById('wifiMode').textContent = data.wifi.mode;
+                document.getElementById('wifiSSID').textContent = data.wifi.ssid;
+                document.getElementById('ipAddress').textContent = data.ip;
+                document.getElementById('hostname').textContent = data.hostname + '.local';
+
+                document.getElementById('calFactor').textContent = data.loadCell.factor.toFixed(4);
+                document.getElementById('calOffset').textContent = data.loadCell.offset.toFixed(0);
+            } catch (e) {
+                console.error('Failed to load settings', e);
+            }
+        }
+
+        async function tareLoadCell() {
+            try {
+                const response = await fetch('/api/load-cell/tare', { method: 'POST' });
+                const data = await response.json();
+
+                if (data.status === 'tared') {
+                    document.getElementById('calOffset').textContent = data.offset.toFixed(0);
+                    showSuccess('calSuccess', 'Load cell tared successfully');
+                }
+            } catch (e) {
+                showError('calError', 'Failed to tare');
+            }
+        }
+
+        async function calibrateLoadCell() {
+            const force = parseFloat(document.getElementById('knownForce').value);
+            if (force <= 0) {
+                showError('calError', 'Enter a valid force value');
+                return;
+            }
+
+            try {
+                const formData = new FormData();
+                formData.append('force', force);
+
+                const response = await fetch('/api/load-cell/calibrate', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.status === 'calibrated') {
+                    document.getElementById('calFactor').textContent = data.factor.toFixed(4);
+                    showSuccess('calSuccess', 'Calibration complete! Factor: ' + data.factor.toFixed(4));
+                } else {
+                    showError('calError', data.error || 'Calibration failed');
+                }
+            } catch (e) {
+                showError('calError', 'Failed to calibrate');
+            }
+        }
+
+        async function rebootDevice() {
+            if (!confirm('Reboot the device?')) return;
+
+            try {
+                await fetch('/api/reboot', { method: 'POST' });
+                alert('Device is rebooting. Please wait and refresh the page.');
+            } catch (e) {
+                console.error('Reboot failed', e);
+            }
+        }
+
+        function showSuccess(id, msg) {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 5000);
+        }
+
+        function showError(id, msg) {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 5000);
+        }
+    </script>
+</body>
+</html>
