@@ -103,6 +103,7 @@ int testNumber = 0;
 float loadCellCalibrationFactor = 1.0f;  // Raw units per Newton
 float loadCellZeroOffset = 0.0f;
 bool loadCellPresent = false;
+float lastForceReading = 0.0f;  // Cached reading
 
 bool initLoadCell() {
     loadCell.begin(PIN_HX711_D0, PIN_HX711_CLK);
@@ -122,12 +123,17 @@ bool initLoadCell() {
 }
 
 float readForceN() {
-    if (!loadCellPresent || !loadCell.is_ready()) {
+    if (!loadCellPresent) {
         return 0.0f;
     }
 
-    long raw = loadCell.read_average(3);  // Quick average
-    return (raw - loadCellZeroOffset) / loadCellCalibrationFactor;
+    // Use wait_ready with short timeout, then read
+    if (loadCell.wait_ready_timeout(50)) {
+        long raw = loadCell.read();
+        lastForceReading = (raw - loadCellZeroOffset) / loadCellCalibrationFactor;
+    }
+
+    return lastForceReading;
 }
 
 float readForceNSmooth() {
@@ -568,6 +574,9 @@ void setup() {
 }
 
 void loop() {
+    // Update force reading (caches latest value)
+    readForceN();
+
     // Log data during test
     if (currentState == TestState::RUNNING) {
         logDataPoint();

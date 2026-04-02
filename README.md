@@ -1,21 +1,33 @@
 # Squish Test Rig
 
-Compression testing system for material samples using ESP32 and HX711 load cell ADC.
+Compression testing system for material samples using ESP32-S3 and HX711 load cell ADC.
 
 ## Hardware
 
-- **ESP32 DevKit** (any variant)
-- **HX711** 24-bit ADC breakout board
-- **Load Cell** (strain gauge type, any capacity)
+- **ESP32-S3** (4MB flash variant)
+- **MikroE Load Cell Click** (HX711-based)
+- **DYMH-103** Load Cell (or similar strain gauge type)
 
 ### Wiring
 
-| HX711 | ESP32 |
-|-------|-------|
-| VCC   | 3.3V  |
-| GND   | GND   |
-| D0    | GPIO5 |
-| CLK   | GPIO4 |
+**Load Cell Click to ESP32-S3:**
+
+| Load Cell Click | ESP32-S3 |
+|-----------------|----------|
+| VCC | 3.3V |
+| GND | GND |
+| D0 | GPIO5 |
+| CLK | GPIO4 |
+
+**DYMH-103 to Load Cell Click:**
+
+| DYMH-103 Wire | Load Cell Click |
+|---------------|-----------------|
+| Red | EX+ |
+| Black | GND |
+| Green | SA+ |
+| White | SA- |
+| Yellow | Leave unconnected |
 
 ## Features
 
@@ -32,12 +44,12 @@ Compression testing system for material samples using ESP32 and HX711 load cell 
 2. **Build & Upload Firmware**
    ```bash
    cd firmware
-   pio run -e esp32 -t upload
+   pio run -e esp32s3 -t upload
    ```
 
 3. **Upload Web Files**
    ```bash
-   pio run -e esp32 -t uploadfs
+   pio run -e esp32s3 -t uploadfs
    ```
 
 4. **Connect**
