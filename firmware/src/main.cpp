@@ -105,6 +105,13 @@ float loadCellZeroOffset = 0.0f;
 bool loadCellPresent = false;
 float lastForceReading = 0.0f;  // Cached reading
 
+// Tare/calibrate requests from web handlers (processed in loop())
+volatile bool tareRequested = false;
+volatile bool calibrateRequested = false;
+volatile float calibrateForceN = 0.0f;
+volatile bool tareComplete = false;
+volatile bool calibrateComplete = false;
+
 bool initLoadCell() {
     loadCell.begin(PIN_HX711_D0, PIN_HX711_CLK);
 
@@ -158,6 +165,32 @@ void calibrateLoadCell(float knownForceN) {
     long raw = loadCell.read_average(20);
     loadCellCalibrationFactor = (raw - loadCellZeroOffset) / knownForceN;
     Serial.printf("[LOAD] Calibrated: factor = %.4f\n", loadCellCalibrationFactor);
+}
+
+// Process tare/calibrate requests from web handlers (called from loop only)
+void processLoadCellRequests() {
+    if (tareRequested) {
+        tareRequested = false;
+        tareLoadCell();
+
+        prefs.begin("squish", false);
+        prefs.putFloat("cal_offset", loadCellZeroOffset);
+        prefs.end();
+
+        tareComplete = true;
+    }
+
+    if (calibrateRequested) {
+        calibrateRequested = false;
+        calibrateLoadCell(calibrateForceN);
+
+        prefs.begin("squish", false);
+        prefs.putFloat("cal_factor", loadCellCalibrationFactor);
+        prefs.putFloat("cal_offset", loadCellZeroOffset);
+        prefs.end();
+
+        calibrateComplete = true;
+    }
 }
 
 // =============================================================================
@@ -248,10 +281,10 @@ void setupWebServer() {
             doc["elapsedS"] = (millis() - testStartTime) / 1000.0f;
         }
 
-        // Load cell
+        // Load cell (return cached reading — never read HX711 from async context)
         doc["loadCellPresent"] = loadCellPresent;
         if (loadCellPresent) {
-            doc["forceN"] = readForceN();
+            doc["forceN"] = lastForceReading;
         }
 
         // WiFi info
@@ -339,15 +372,12 @@ void setupWebServer() {
         request->send(response);
     });
 
-    // API: Load cell tare
+    // API: Load cell tare (request flag, processed in loop)
     server.on("/api/load-cell/tare", HTTP_POST, [](AsyncWebServerRequest* request) {
-        tareLoadCell();
+        tareComplete = false;
+        tareRequested = true;
 
-        // Save to preferences
-        prefs.begin("squish", false);
-        prefs.putFloat("cal_offset", loadCellZeroOffset);
-        prefs.end();
-
+        // Return immediately — tare happens in loop()
         JsonDocument doc;
         doc["status"] = "tared";
         doc["offset"] = loadCellZeroOffset;
@@ -357,7 +387,7 @@ void setupWebServer() {
         request->send(200, "application/json", response);
     });
 
-    // API: Load cell calibrate
+    // API: Load cell calibrate (request flag, processed in loop)
     server.on("/api/load-cell/calibrate", HTTP_POST, [](AsyncWebServerRequest* request) {
         if (!request->hasParam("force", true)) {
             request->send(400, "application/json", "{\"error\":\"missing force parameter\"}");
@@ -370,14 +400,11 @@ void setupWebServer() {
             return;
         }
 
-        calibrateLoadCell(knownForce);
+        calibrateComplete = false;
+        calibrateForceN = knownForce;
+        calibrateRequested = true;
 
-        // Save calibration
-        prefs.begin("squish", false);
-        prefs.putFloat("cal_factor", loadCellCalibrationFactor);
-        prefs.putFloat("cal_offset", loadCellZeroOffset);
-        prefs.end();
-
+        // Return immediately — calibration happens in loop()
         JsonDocument doc;
         doc["status"] = "calibrated";
         doc["factor"] = loadCellCalibrationFactor;
@@ -574,6 +601,9 @@ void setup() {
 }
 
 void loop() {
+    // Process any tare/calibrate requests from web handlers
+    processLoadCellRequests();
+
     // Update force reading (caches latest value)
     readForceN();
 

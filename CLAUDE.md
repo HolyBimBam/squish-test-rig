@@ -40,8 +40,9 @@ pio run -e esp32s3 -t uploadfs
 - `firmware/data/settings.html` - Calibration page
 - `firmware/platformio.ini` - Build configuration
 
-## Current Issues
-- HX711 readings need verification - check wiring if values don't change
+## Important Notes
+- Load Cell Click MUST be powered at 3.3V (not 5V) — ESP32-S3 GPIOs are not 5V tolerant
+- HX711 is only read from loop() — never from async web server handlers (thread safety)
 
 ## Load Cell Wiring (DYMH-103 to Load Cell Click)
 | DYMH-103 | Load Cell Click |
